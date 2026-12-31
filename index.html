@@ -17,13 +17,13 @@
 </section>
 <section class="panel analysis">
 <h2>Search inspector</h2><p id="analysis-label" class="muted">Optimal choices for the current turn.</p>
-<label for="algorithm">Search algorithm</label><select id="algorithm"><option value="pruned">Minimax + alpha-beta</option><option value="plain">Exhaustive minimax</option></select>
-<div class="metrics"><div><small>Nodes explored</small><strong id="nodes">0</strong></div><div><small>Pruning cutoffs</small><strong id="cutoffs">0</strong></div></div>
+<label for="algorithm">Search algorithm</label><select id="algorithm"><option value="pruned">Minimax + alpha-beta</option><option value="plain">Exhaustive minimax</option><option value="symmetry">Symmetry-cached minimax</option></select>
+<div class="metrics"><div><small>Nodes explored</small><strong id="nodes">0</strong></div><div><small id="aux-label">Pruning cutoffs</small><strong id="cutoffs">0</strong></div></div>
 <div id="moves" class="moves"></div>
 <div class="comparison" id="comparison"></div>
-<p class="note">A win or draw assumes optimal play by both sides. Faster wins and later losses are preferred. Nodes include repeated positions; no transposition cache is used.</p>
+<p class="note">A win or draw assumes optimal play by both sides. Faster wins and later losses are preferred. Search calls include cache lookups; the symmetry option reuses exact scores for equivalent rotated and reflected positions.</p>
 </section>
 </div>
 </main>
-<script src="engine.js"></script><script src="app.js"></script>
+<script src="engine.js"></script><script src="symmetry-engine.js"></script><script src="app.js"></script>
 </body></html>

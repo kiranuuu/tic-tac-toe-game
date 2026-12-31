@@ -1,13 +1,15 @@
 document.addEventListener('DOMContentLoaded',()=>{
- const E=window.Minimax,$=id=>document.getElementById(id);
+ const E=window.Minimax,S=window.SymmetryMinimax,$=id=>document.getElementById(id);
+ const run=(mode,b,p)=>mode==='symmetry'?S.analyze(b,p):E.analyze(b,p,{prune:mode==='pruned'});
  let board=Array(9).fill(''),turn='X',timer=null,finished=false;
  const cells=board.map((_,i)=>{
   const cell=document.createElement('button');cell.type='button';cell.className='cell';cell.addEventListener('click',()=>play(i));$('board').append(cell);return cell;
  });
  function inspect(){
-  const a=E.analyze(board,turn,{prune:$('algorithm').value==='pruned'});
-  const other=E.analyze(board,turn,{prune:$('algorithm').value!=='pruned'});
-  $('nodes').textContent=a.nodes.toLocaleString();$('cutoffs').textContent=a.cutoffs.toLocaleString();
+  const mode=$('algorithm').value;
+  const reports=Object.fromEntries(['plain','pruned','symmetry'].map(m=>[m,run(m,board,turn)]));
+  const a=reports[mode];
+  $('nodes').textContent=a.nodes.toLocaleString();$('aux-label').textContent=mode==='symmetry'?'Cache hits':'Pruning cutoffs';$('cutoffs').textContent=(mode==='symmetry'?a.hits:a.cutoffs).toLocaleString();
   $('moves').replaceChildren();$('comparison').textContent='';
   $('analysis-label').textContent=finished?'Game complete':'Optimal outcomes for '+turn;
   for(const option of [...a.options].sort((a,b)=>b.score-a.score)){
@@ -16,9 +18,10 @@ document.addEventListener('DOMContentLoaded',()=>{
    value.textContent=option.outcome+(option.index===a.move?' · Best':'');value.className=option.outcome.toLowerCase();
    row.append(name,value);$('moves').append(row);
   }
-  if(a.nodes&&other.nodes){
-   const baseline=$('algorithm').value==='pruned'?other.nodes:a.nodes,pruned=$('algorithm').value==='pruned'?a.nodes:other.nodes;
-   $('comparison').textContent='Alpha-beta explores '+Math.round((1-pruned/baseline)*100)+'% fewer nodes for this position.';
+  if(a.nodes){
+   const baseline=reports.plain.nodes;
+   const reduction=n=>((1-n/baseline)*100).toFixed(1)+'%';
+   $('comparison').textContent='Search calls: exhaustive '+baseline.toLocaleString()+' · alpha-beta '+reports.pruned.nodes.toLocaleString()+' ('+reduction(reports.pruned.nodes)+' fewer) · symmetry cache '+reports.symmetry.nodes.toLocaleString()+' ('+reduction(reports.symmetry.nodes)+' fewer). Cache stores '+reports.symmetry.unique.toLocaleString()+' distinct canonical states.';
   }
  }
  function render(){
@@ -35,7 +38,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(finished||board[i]||($('mode').value==='ai'&&turn==='O'))return;
   board[i]=turn;turn=E.other(turn);render();
   if(!finished&&$('mode').value==='ai'&&turn==='O'){
-   timer=setTimeout(()=>{const a=E.analyze(board,'O',{prune:$('algorithm').value==='pruned'});if(a.move!==null){board[a.move]='O';turn='X'}render();timer=null},250);
+   timer=setTimeout(()=>{const a=run($('algorithm').value,board,'O');if(a.move!==null){board[a.move]='O';turn='X'}render();timer=null},250);
   }
  }
  function reset(){if(timer!==null)clearTimeout(timer);timer=null;board=Array(9).fill('');turn='X';finished=false;render()}
